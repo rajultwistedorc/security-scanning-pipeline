@@ -1,0 +1,86 @@
+name: Dependency Scan
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  trivy-fs:
+    name: Trivy filesystem (deps + secrets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create reports dir
+        run: mkdir -p reports
+
+      - name: Trivy filesystem scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: sarif
+          output: reports/trivy-fs.sarif
+          exit-code: "1"
+          severity: CRITICAL,HIGH,MEDIUM
+          trivy-config: config/trivy-config.yml
+
+      - name: Upload SARIF
+        if: always() && hashFiles('reports/trivy-fs.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: reports/trivy-fs.sarif
+          category: trivy-dependencies
+        continue-on-error: true
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-scan-trivy
+          path: reports/trivy-fs.sarif
+          if-no-files-found: ignore
+
+  pip-audit:
+    name: pip-audit (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pip-audit
+        run: pip install pip-audit
+
+      - name: Audit app dependencies
+        working-directory: app
+        run: |
+          mkdir -p ../reports
+          pip-audit -r requirements.txt --format json -o ../reports/pip-audit.json || true
+          pip-audit -r requirements.txt --desc on
+
+      - name: Upload pip-audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-scan-pip-audit
+          path: reports/pip-audit.json
+          if-no-files-found: ignore

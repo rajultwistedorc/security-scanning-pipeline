@@ -1,0 +1,36 @@
+# Trivy configuration — https://aquasecurity.github.io/trivy/latest/docs/references/configuration/config-file/
+scan:
+  security-checks:
+    - vuln
+    - secret
+    - config
+  scanners:
+    - vuln
+    - secret
+    - misconfig
+  severity:
+    - UNKNOWN
+    - LOW
+    - MEDIUM
+    - HIGH
+    - CRITICAL
+  skip-files: []
+  skip-dirs:
+    - .git
+    - reports
+    - node_modules
+    - __pycache__
+    - .venv
+
+vulnerability:
+  ignore-unfixed: false
+
+misconfiguration:
+  include-non-failures: false
+  terraform:
+    exclude-downloaded-modules: true
+
+secret:
+  config: config/.gitleaks.toml
+
+format: json

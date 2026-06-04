@@ -1,0 +1,36 @@
+# Semgrep rule pack for this repository.
+# Used by: .github/workflows/sast.yml and scripts/run-all-scans.sh
+#
+# Docs: https://semgrep.dev/docs/running-rules/
+
+rules:
+  - id: python-flask-debug-enabled
+    languages: [python]
+    severity: ERROR
+    message: Flask debug mode must not be enabled in production.
+    patterns:
+      - pattern: app.run(..., debug=True, ...)
+      - pattern: app.run(debug=True)
+
+  - id: python-hardcoded-secret
+    languages: [python]
+    severity: WARNING
+    message: Possible hardcoded secret; use environment variables.
+    pattern-either:
+      - pattern: $X = "..."
+      - pattern: password = "..."
+    metavariable-regex:
+      metavariable: $X
+      regex: (?i)(secret|password|api_?key|token)
+
+  - id: python-sql-injection-format
+    languages: [python]
+    severity: ERROR
+    message: Possible SQL injection via string formatting.
+    pattern: execute(f"... {$VAR} ...")
+
+  - id: dockerfile-root-user
+    languages: [dockerfile]
+    severity: WARNING
+    message: Container should run as non-root user.
+    pattern: USER root

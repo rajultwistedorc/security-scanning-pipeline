@@ -1,0 +1,10 @@
+reports/*
+!reports/.gitkeep
+__pycache__/
+*.pyc
+.venv/
+venv/
+.external_modules/
+.terraform/
+*.tfstate*
+.DS_Store

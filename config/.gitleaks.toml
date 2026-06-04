@@ -1,0 +1,33 @@
+# Gitleaks configuration — https://github.com/gitleaks/gitleaks
+title = "security-scanning-pipeline gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key-custom"
+description = "Generic API key pattern (project-specific)"
+regex = '''(?i)(api[_-]?key|apikey)\s*[=:]\s*['\"][a-zA-Z0-9_\-]{16,}['\"]'''
+tags = ["key", "api"]
+
+[[rules]]
+id = "aws-access-key-id"
+description = "AWS Access Key ID"
+regex = '''AKIA[0-9A-Z]{16}'''
+tags = ["aws", "key"]
+
+[allowlist]
+description = "Allowlisted paths and patterns"
+paths = [
+  '''reports/''',
+  '''\.md$''',
+  '''config/\.gitleaks\.toml''',
+]
+regexes = [
+  '''EXAMPLE|CHANGEME|dev-only''',
+]
+stopwords = [
+  "placeholder",
+  "example",
+  "changeme",
+]

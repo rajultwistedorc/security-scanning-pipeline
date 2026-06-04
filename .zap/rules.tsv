@@ -1,0 +1,4 @@
+10015	IGNORE	(Cookie Slack Detector)
+10027	IGNORE	(Cookie No HttpOnly Flag)
+10054	IGNORE	(Cookie without SameSite)
+90022	IGNORE	(Application Error Disclosure)

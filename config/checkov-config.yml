@@ -1,0 +1,23 @@
+# Checkov configuration — https://www.checkov.io/2.Basics/CLI%20Command%20Reference/cli-options.html
+branch: master
+compact: true
+directory:
+  - .
+  - app
+  - iac
+framework:
+  - dockerfile
+  - terraform
+  - kubernetes
+  - github_configuration
+skip-check:
+  # Adjust per policy; example skips for demo repos:
+  # - CKV_DOCKER_2
+quiet: false
+soft-fail: false
+output:
+  - cli
+  - json
+  - sarif
+external-modules-download-path: .external_modules
+evaluate-variables: true
